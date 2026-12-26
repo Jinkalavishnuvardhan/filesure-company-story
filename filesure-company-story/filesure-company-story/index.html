@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A transparent company story and financial filing dashboard for a fictional demo company.">
+  <meta name="theme-color" content="#10233f">
+  <title>FileSure | Company Story</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#overview" aria-label="FileSure home">
+        <img src="assets/logo.svg" alt="" width="34" height="34">
+        <span>FileSure</span><span class="brand-divider"></span><span class="brand-sub">Company intelligence</span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainNav">☰ <span class="sr-only">Toggle navigation</span></button>
+      <nav id="mainNav" class="main-nav" aria-label="Main navigation">
+        <a href="#overview">Company story</a><a href="#financials">Financials</a><a href="#timeline">Timeline</a><a href="#quality">Data quality</a><a href="#explorer">Filing explorer</a>
+      </nav>
+      <span class="demo-pill">FICTIONAL DEMO</span>
+    </header>
+
+    <main>
+      <section class="hero" id="overview">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> COMPANY INTELLIGENCE REPORT</div>
+          <h1 id="companyName">Company story</h1>
+          <p class="hero-description">A clear, evidence-led view of company filings, financial performance and records that deserve a closer look.</p>
+          <div class="hero-meta"><span id="incorporatedMeta">Incorporation date —</span><span class="meta-separator">•</span><span id="capitalMeta">Original capital —</span></div>
+        </div>
+        <div class="hero-mark" aria-hidden="true"><div class="mark-ring"></div><div class="mark-center">FS</div><span>RECORDS<br>TO INSIGHT</span></div>
+      </section>
+
+      <div id="loading" class="state-panel"><div class="spinner"></div><p>Loading original filing records…</p></div>
+      <div id="errorState" class="state-panel error-state" hidden><strong>We couldn't load the company data.</strong><p id="errorMessage">Check that filings.json is in the project folder and run this site through a local web server.</p></div>
+
+      <div id="dashboard" hidden>
+        <section class="section-block">
+          <div class="section-heading"><div><div class="eyebrow">AT A GLANCE</div><h2>Company snapshot</h2></div><p class="section-note">Calculated from the source filings</p></div>
+          <div class="metric-grid">
+            <article class="metric-card"><div class="metric-label">Latest revenue</div><div class="metric-value" id="latestRevenue">—</div><div class="metric-foot" id="latestRevenueYear">Latest accounts</div></article>
+            <article class="metric-card"><div class="metric-label">Latest profit</div><div class="metric-value" id="latestProfit">—</div><div class="metric-foot" id="latestProfitYear">Latest accounts</div></article>
+            <article class="metric-card"><div class="metric-label">Profit margin</div><div class="metric-value" id="latestMargin">—</div><div class="metric-foot">Profit as a share of revenue</div></article>
+            <article class="metric-card"><div class="metric-label">Revenue growth</div><div class="metric-value" id="revenueGrowth">—</div><div class="metric-foot" id="growthFoot">Compared with prior reported year</div></article>
+            <article class="metric-card"><div class="metric-label">Financial years</div><div class="metric-value" id="yearCount">—</div><div class="metric-foot">With accounts filings</div></article>
+            <article class="metric-card alert-metric"><div class="metric-label">Data-quality alerts</div><div class="metric-value" id="alertCount">—</div><div class="metric-foot">Items requiring attention</div></article>
+          </div>
+        </section>
+
+        <section class="section-block" id="financials">
+          <div class="section-heading"><div><div class="eyebrow">FINANCIAL PERFORMANCE</div><h2>Growth, setbacks and recovery</h2></div><p class="section-note">All values normalized to INR lakhs</p></div>
+          <div class="chart-grid">
+            <article class="panel chart-panel"><div class="panel-heading"><div><h3>Revenue by financial year</h3><p>Selected accounts filing for each year</p></div><span class="chart-unit">₹ LAKHS</span></div><div class="chart-wrap"><canvas id="revenueChart" role="img" aria-label="Revenue by financial year chart"></canvas></div></article>
+            <article class="panel chart-panel"><div class="panel-heading"><div><h3>Profit and loss</h3><p>Positive and negative reported results</p></div><span class="chart-unit">₹ LAKHS</span></div><div class="chart-wrap"><canvas id="profitChart" role="img" aria-label="Profit and loss by financial year chart"></canvas></div></article>
+          </div>
+          <div class="notice info-notice"><span class="notice-icon">i</span><div><strong>Reading the gap</strong><p>FY 2020–21 has no accounts record in the supplied dataset. It is shown as missing—not as zero—and no growth comparison is made across that gap.</p></div></div>
+          <article class="panel table-panel">
+            <div class="panel-heading"><div><h3>Financial year comparison</h3><p>Chronological view using the selected accounts record</p></div><span class="chart-unit">INR LAKHS</span></div>
+            <div class="table-scroll"><table><thead><tr><th>Financial year</th><th>Revenue</th><th>Profit / loss</th><th>Margin</th><th>YoY revenue change</th><th>Status</th></tr></thead><tbody id="financialTable"></tbody></table></div>
+          </article>
+        </section>
+
+        <section class="section-block story-section">
+          <div class="section-heading"><div><div class="eyebrow">THE COMPANY STORY</div><h2>The story behind the filings</h2></div><p class="section-note">Plain-English summary of recorded events</p></div>
+          <div class="story-grid"><article class="panel story-main"><div class="story-kicker">A QUICK READ</div><h3 id="storyTitle">A company taking shape</h3><div id="storyText" class="story-text"></div></article><aside class="panel profile-panel"><h3>Company profile</h3><dl><div><dt>Company</dt><dd id="profileCompany">—</dd></div><div><dt>Incorporated</dt><dd id="profileDate">—</dd></div><div><dt>Initial directors</dt><dd id="profileDirectors">—</dd></div><div><dt>Current recorded directors</dt><dd id="currentDirectors">—</dd></div><div><dt>Latest shareholder count</dt><dd id="shareholderCount">—</dd></div><div><dt>Total source filings</dt><dd id="filingCount">—</dd></div></dl></aside></div>
+        </section>
+
+        <section class="section-block" id="timeline">
+          <div class="section-heading"><div><div class="eyebrow">CORPORATE HISTORY</div><h2>Filing timeline</h2></div><p class="section-note">All original records, sorted by parsed date</p></div>
+          <div class="timeline-tools"><span class="muted" id="timelineCount">— events</span><label class="sr-only" for="timelineFilter">Filter timeline</label><select id="timelineFilter"><option value="all">All filing types</option></select></div>
+          <div class="timeline" id="timelineList"></div>
+        </section>
+
+        <section class="section-block" id="quality">
+          <div class="section-heading"><div><div class="eyebrow">DATA QUALITY & TRANSPARENCY</div><h2>Records worth a closer look</h2></div><p class="section-note">Anomalies are flagged, never silently rewritten</p></div>
+          <div class="quality-summary" id="qualitySummary"></div>
+          <div class="issue-list" id="issueList"></div>
+        </section>
+
+        <section class="section-block" id="explorer">
+          <div class="section-heading"><div><div class="eyebrow">SOURCE RECORDS</div><h2>Filing explorer</h2></div><p class="section-note">Inspect every original filing record</p></div>
+          <div class="panel explorer-panel">
+            <div class="explorer-controls"><label class="search-box"><span>⌕</span><input id="filingSearch" type="search" placeholder="Search ID, filing type or details…" autocomplete="off"></label><label><span class="sr-only">Financial year</span><select id="yearFilter"><option value="all">All financial years</option></select></label><label><span class="sr-only">Filing type</span><select id="formFilter"><option value="all">All filing types</option></select></label><label><span class="sr-only">Sort order</span><select id="sortFilter"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label></div>
+            <div class="table-scroll"><table><thead><tr><th>Filing ID</th><th>Filing type</th><th>Filed date</th><th>Financial year</th><th>Source details</th><th></th></tr></thead><tbody id="filingTable"></tbody></table></div>
+            <div class="explorer-footer"><span id="resultCount">Showing —</span><button class="text-button" id="clearFilters">Clear filters</button></div>
+          </div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-heading"><div><div class="eyebrow">TRANSPARENT BY DESIGN</div><h2>How we processed the data</h2></div></div>
+          <div class="method-grid">
+            <article class="method-card"><span>01</span><h3>Source preserved</h3><p>The original filings.json is the single source of truth. Source records are displayed without changing their submitted values.</p></article>
+            <article class="method-card"><span>02</span><h3>Units normalized</h3><p>Rupees are divided by 100,000; lakhs are unchanged; crores are multiplied by 100. Display calculations use INR lakhs.</p></article>
+            <article class="method-card"><span>03</span><h3>Duplicates audited</h3><p>Duplicate filing IDs are identified. Exact duplicate accounts are counted once in financial summaries but remain visible in the filing explorer.</p></article>
+            <article class="method-card"><span>04</span><h3>Revisions respected</h3><p>When a year has a filing explicitly marked Revised, it is selected for the main view. Earlier filings remain available for comparison.</p></article>
+            <article class="method-card"><span>05</span><h3>Gaps stay visible</h3><p>Missing financial years are displayed as missing. The application does not invent zero values or calculate growth across a missing year.</p></article>
+            <article class="method-card"><span>06</span><h3>Interpret with care</h3><p>Unusual values and date conflicts are flagged for human verification. A warning is not proof that the source filing is wrong.</p></article>
+          </div>
+          <div class="limitations"><strong>Limitations</strong><p>This is an educational dashboard built from a fictional sample dataset. It does not verify filings against government records, establish legal facts, or explain the cause of financial changes.</p></div>
+        </section>
+      </div>
+    </main>
+    <footer class="footer"><div class="brand footer-brand"><img src="assets/logo.svg" alt="" width="28" height="28"><span>FileSure</span></div><p>Company Story Dashboard <span>·</span> Fictional demo data <span>·</span> Built for transparent analysis</p><a href="#overview">Back to top ↑</a></footer>
+  </div>
+
+  <dialog id="filingDialog" class="detail-dialog"><div class="dialog-head"><div><div class="eyebrow">ORIGINAL SOURCE RECORD</div><h2 id="dialogTitle">Filing details</h2></div><button class="dialog-close" id="dialogClose" aria-label="Close details">×</button></div><pre id="dialogContent"></pre></dialog>
+  <noscript><p class="noscript">Please enable JavaScript to use this dashboard.</p></noscript>
+</body>
+</html>
